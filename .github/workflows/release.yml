@@ -1,0 +1,123 @@
+# Runs when a release or pre-release is published (the draft the Build workflow prepared):
+# - Build the plugin ZIP and attach it to the release, for every release.
+# - For a full release only, on top of the current 'main':
+#   - Move the release notes into CHANGELOG.md.
+#   - Rewrite updatePlugins.xml to point at the new ZIP.
+#   - Commit CHANGELOG.md and updatePlugins.xml to 'main'.
+#
+# Based on the JetBrains IntelliJ Platform Plugin Template. The plugin is distributed through
+# GitHub Releases and the plugin repository list, not through JetBrains Marketplace.
+
+name: Release
+on:
+  release:
+    types: [ prereleased, released ]
+
+jobs:
+
+  release:
+    name: Publish Plugin
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+
+      - name: Maximize Build Space
+        uses: jlumbroso/free-disk-space@v2.0.0
+        with:
+          preinstalled-runtimes: false
+          large-packages: false
+
+      - name: Fetch Sources
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Build plugin
+        run: ./gradlew buildPlugin
+
+      - name: Upload Release Asset
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" ./build/distributions/*.zip --clobber
+
+      - name: Read version, ZIP name and since-build
+        id: meta
+        run: |
+          echo "zip=$(basename ./build/distributions/*.zip)" >> "$GITHUB_OUTPUT"
+          VERSION=$(./gradlew properties --property version --quiet --console=plain | tail -n 1 | cut -f2- -d ' ')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          SINCE=$(./gradlew properties --property pluginSinceBuild --quiet --console=plain | tail -n 1 | cut -f2- -d ' ')
+          echo "since=$SINCE" >> "$GITHUB_OUTPUT"
+
+      - name: Switch to main
+        if: ${{ !github.event.release.prerelease }}
+        run: |
+          git fetch origin main
+          git checkout -f -B main origin/main
+
+      # Update the Unreleased section with the current release note
+      - name: Patch Changelog
+        if: ${{ !github.event.release.prerelease }}
+        env:
+          CHANGELOG: ${{ github.event.release.body }}
+        run: |
+          if [ -n "$CHANGELOG" ]; then
+            RELEASE_NOTE="./build/tmp/release_note.txt"
+            mkdir -p "$(dirname "$RELEASE_NOTE")"
+            echo "$CHANGELOG" > $RELEASE_NOTE
+
+            ./gradlew patchChangelog --release-note-file=$RELEASE_NOTE
+          else
+            ./gradlew patchChangelog
+          fi
+
+      # The IDE reads this list to find the latest version and its download address
+      - name: Update plugin repository list
+        if: ${{ !github.event.release.prerelease }}
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          ZIP: ${{ steps.meta.outputs.zip }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          SINCE: ${{ steps.meta.outputs.since }}
+        run: |
+          cat > updatePlugins.xml <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!-- Custom plugin repository list. Add its raw address in Settings > Plugins > gear > Manage
+               Plugin Repositories. The Release workflow rewrites this file on each release. -->
+          <plugins>
+            <plugin id="io.github.radblstr.claudetabs"
+                    url="https://github.com/${{ github.repository }}/releases/download/${TAG}/${ZIP}"
+                    version="${VERSION}">
+              <idea-version since-build="${SINCE}" />
+            </plugin>
+          </plugins>
+          EOF
+
+      - name: Commit changelog and plugin repository list
+        if: ${{ !github.event.release.prerelease }}
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+
+          git add CHANGELOG.md updatePlugins.xml
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -m "Update changelog and plugin list for $TAG"
+          git push origin main

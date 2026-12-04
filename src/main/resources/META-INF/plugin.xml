@@ -1,0 +1,50 @@
+<!-- Plugin Configuration File: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+  <id>io.github.radblstr.claudetabs</id>
+  <name>Claude Tab Restore</name>
+  <vendor url="https://github.com/radblstr/claude-tab-restore"
+          email="eganaj77@gmail.com">radblstr</vendor>
+  <description><![CDATA[
+    <p>Keeps your Claude Code terminal sessions across IDE restarts and adds a one-click button
+    that starts a new one.</p>
+    <ul>
+      <li><b>Restore:</b> when a project opens, reopens the Claude Code sessions that were running
+      in the Terminal tool window, each resumed with <code>claude --resume</code>, together with
+      the plain shell tabs and the split layout.</li>
+      <li><b>New Claude session in one click:</b> the New Claude Tab button in the main
+      toolbar, also in the Tools menu, opens a new terminal tab in the project folder and runs
+      Claude Code in it.</li>
+    </ul>
+    <p>The plugin opens and restores tabs in the classic terminal, whichever terminal engine is
+    set, and a Claude session started by hand in a new-terminal tab comes back as a plain shell
+    tab.</p>
+    <p>Requires the Claude Code command-line tool. The Claude Code [Beta] plugin is optional; when
+    it is installed, restored sessions start once its IDE connection is up.</p>
+    <p>This is an independent project. It is not affiliated with or endorsed by Anthropic or
+    JetBrains.</p>
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>org.jetbrains.plugins.terminal</depends>
+  <dependencies>
+    <module name="intellij.terminal.frontend" />
+  </dependencies>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="io.github.radblstr.claudetabs.RestoreClaudeTabs" />
+    <applicationConfigurable parentId="tools"
+                             instance="io.github.radblstr.claudetabs.PluginSettings"
+                             id="io.github.radblstr.claudetabs.settings"
+                             displayName="Claude Tab Restore" />
+  </extensions>
+
+  <actions>
+    <action id="io.github.radblstr.claudetabs.NewClaudeTab" class="io.github.radblstr.claudetabs.NewClaudeTab"
+            text="New Claude Tab"
+            description="Open a new terminal tab running Claude Code"
+            icon="/icons/newClaudeTab.svg">
+      <add-to-group group-id="MainToolbarRight" anchor="last" />
+      <add-to-group group-id="ToolsMenu" anchor="last" />
+    </action>
+  </actions>
+</idea-plugin>

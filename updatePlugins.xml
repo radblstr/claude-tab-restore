@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Custom plugin repository list. Add its raw address in Settings > Plugins > gear > Manage
+     Plugin Repositories. The Release workflow rewrites this file on each release. The list is
+     empty until the first release. -->
+<plugins>
+</plugins>
