@@ -1,7 +1,8 @@
 # Runs when a release or pre-release is published (the draft the Build workflow prepared):
 # - Build the plugin ZIP and attach it to the release, for every release.
 # - For a full release only, on top of the current 'main':
-#   - Move the release notes into CHANGELOG.md.
+#   - Turn the [Unreleased] section of CHANGELOG.md into the release's section. The release
+#     notes on GitHub are not copied, so they can hold more than the changelog.
 #   - Rewrite updatePlugins.xml to point at the new ZIP.
 #   - Commit CHANGELOG.md and updatePlugins.xml to 'main'.
 #
@@ -68,21 +69,10 @@ jobs:
           git fetch origin main
           git checkout -f -B main origin/main
 
-      # Update the Unreleased section with the current release note
+      # Turn the Unreleased section into the release's section
       - name: Patch Changelog
         if: ${{ !github.event.release.prerelease }}
-        env:
-          CHANGELOG: ${{ github.event.release.body }}
-        run: |
-          if [ -n "$CHANGELOG" ]; then
-            RELEASE_NOTE="./build/tmp/release_note.txt"
-            mkdir -p "$(dirname "$RELEASE_NOTE")"
-            echo "$CHANGELOG" > $RELEASE_NOTE
-
-            ./gradlew patchChangelog --release-note-file=$RELEASE_NOTE
-          else
-            ./gradlew patchChangelog
-          fi
+        run: ./gradlew patchChangelog
 
       # The IDE reads this list to find the latest version and its download address
       - name: Update plugin repository list
