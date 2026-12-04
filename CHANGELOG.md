@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
 ### Added
 
 - Reopen the Claude Code sessions of the Terminal tool window when a project opens, each resumed
@@ -21,3 +23,6 @@
   read from the lock file that plugin writes
 - Setting for the Claude config directory, for when `CLAUDE_CONFIG_DIR` is not visible to the IDE
 - Setting for the Claude command, `claude` when empty
+
+[Unreleased]: https://github.com/radblstr/claude-tab-restore/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/radblstr/claude-tab-restore/commits/v1.0.0
