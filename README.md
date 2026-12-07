@@ -1,6 +1,8 @@
 # Claude Tab Restore
 
 [![Build](https://github.com/radblstr/claude-tab-restore/actions/workflows/build.yml/badge.svg)](https://github.com/radblstr/claude-tab-restore/actions/workflows/build.yml)
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/36808)](https://plugins.jetbrains.com/plugin/36808-claude-tab-restore)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/36808)](https://plugins.jetbrains.com/plugin/36808-claude-tab-restore)
 [![Release](https://img.shields.io/github/v/release/radblstr/claude-tab-restore)](https://github.com/radblstr/claude-tab-restore/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -38,9 +40,18 @@ running sessions back after a restart. This plugin covers both.
 
 ## Install
 
-### From the plugin repository (recommended)
+### From JetBrains Marketplace (recommended)
 
-This way the IDE finds new versions by itself.
+1. Open **Settings > Plugins** and go to the **Marketplace** tab.
+2. Search for **Claude Tab Restore** and click **Install**.
+3. Restart the IDE.
+
+The plugin's page is
+[plugins.jetbrains.com/plugin/36808-claude-tab-restore](https://plugins.jetbrains.com/plugin/36808-claude-tab-restore).
+
+### From the plugin repository
+
+The IDE also finds new versions by itself this way.
 
 1. Open **Settings > Plugins**, click the gear icon and choose **Manage Plugin Repositories**.
 2. Add this address:
